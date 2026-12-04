@@ -1,0 +1,29 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: |
+          unzip -o *.zip
+          rm *.zip
+          ls -la
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build
+        run: |
+          APP=$(find . -maxdepth 3 -name gradlew | head -n 1)
+          DIR=$(dirname "$APP")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kplayer-apk
+          path: "**/app/build/outputs/apk/debug/*.apk"
